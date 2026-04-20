@@ -1,0 +1,5 @@
+TS3_burden_time.csv - time assumption note
+
+Assessment time assumption: 2 minutes per item per form (FIXED PLANNING ASSUMPTION). Total = 2 * k * 2 min. This value is not empirically measured. Revise BURDEN_MINUTES_PER_ITEM in scripts/make_item_count_outputs.R to match your study's item format.
+
+Source: outputs/threshold_search/paper_main/final_thresholds_authoritative.csv

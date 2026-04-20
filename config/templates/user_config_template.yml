@@ -1,0 +1,39 @@
+# =============================================================================
+# user_config_template.yml  —  Starter template for custom runs
+#
+# Copy this file to config/my_config.yml and edit as needed.
+# Then run: SET THRESHOLD_RUN_MODE=my_config  (in the terminal or bat file)
+#
+# You can change:
+#   - k_levels: the item counts you want to search
+#   - tau: the treatment effect size (Cohen's d)
+#   - output_dir: where results are written
+#   - iterations: increase for higher precision, decrease for speed
+#
+# All paths are relative to the repo root.
+# =============================================================================
+
+mode: my_run
+
+# Item counts to search (k = number of items per assessment form)
+# Example: a subset of the full paper range
+k_levels: [10, 20, 30]
+
+# Treatment effect (Cohen's d). The paper uses 0.30.
+# Typical range: 0.20 (small) to 0.50 (large).
+tau: 0.30
+
+# Output directory for this run
+output_dir: outputs/threshold_search/my_run
+
+# Monte Carlo iteration budgets
+# Start with reduced budgets to test; increase for final results.
+# Paper-quality budgets: coarse=500, refine=1000, confirm=2000, final=5000
+iterations:
+  coarse:  200
+  refine:  500
+  confirm: 1000
+  final:   2000
+
+# Leave as false for any run intended for analysis
+smoke_test: false

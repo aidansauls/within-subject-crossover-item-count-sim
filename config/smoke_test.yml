@@ -1,0 +1,30 @@
+# =============================================================================
+# smoke_test.yml  —  Fast pipeline validation run
+#
+# Use this config to verify the pipeline loads and runs without errors.
+# Runtime: ~2–5 minutes.
+#
+# WARNING: Outputs produced from this config are for validation only.
+# DO NOT use smoke-test outputs in any analysis.
+# =============================================================================
+
+mode: smoke_test
+
+# Single k value for fast end-to-end check
+k_levels: [10]
+
+# Fixed tau (same as paper_main; tau variation not automated in this release)
+tau: 0.30
+
+# Smoke-test outputs go to a separate, gitignored directory
+output_dir: outputs/threshold_search/smoke_test
+
+# Reduced iteration budgets for speed — not suitable for scientific use
+iterations:
+  coarse:  25
+  refine:  50
+  confirm: 100
+  final:   200
+
+# Smoke test flag: marks outputs as validation-only in logs
+smoke_test: true

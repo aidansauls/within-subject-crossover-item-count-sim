@@ -1,0 +1,34 @@
+# =============================================================================
+# paper_main.yml  —  Canonical item-count paper run
+#
+# This is the authoritative configuration for all paper outputs.
+# Do not change values in this file unless you are replicating or extending
+# the paper. For custom runs, copy config/templates/user_config_template.yml.
+# =============================================================================
+
+mode: paper_main
+
+# Item counts to search across (k = items per form)
+k_levels: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+
+# Treatment effect (Cohen's d scale). Fixed at 0.30 for this release.
+# Tau variation across runs is not automated; change this value to run
+# a single alternative tau.
+tau: 0.30
+
+# Output directory (relative to repo root, subdirectory = mode name)
+output_dir: outputs/threshold_search/paper_main
+
+# Monte Carlo iteration budgets
+# coarse   — initial grid scan to bracket threshold neighbourhoods
+# refine   — midpoint bisection when bracket width > 20
+# confirm  — midpoint bisection when bracket width 6–20
+# final    — integer confirmation + high-iteration stability window
+iterations:
+  coarse:  500
+  refine:  1000
+  confirm: 2000
+  final:   5000
+
+# Smoke test flag: false = scientific run, true = validation only
+smoke_test: false

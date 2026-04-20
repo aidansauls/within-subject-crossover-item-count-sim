@@ -1,0 +1,40 @@
+# R history and session
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Logs produced during runs (not committed; regenerated on each run)
+outputs/item_count_paper/logs/
+outputs/logs/
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# Table images: not committed; regenerated on demand by make_item_count_table_images.R
+outputs/item_count_paper/table_images/
+
+# Figure PDFs: PNGs are committed for GitHub preview; PDFs can be regenerated
+outputs/item_count_paper/figures/**/*.pdf
+
+# Other rendered outputs (figures and CSV tables are committed; uncomment to exclude)
+# outputs/item_count_paper/figures/
+# outputs/item_count_paper/tables/
+
+# NOTE: outputs/threshold_search/paper_main/ IS committed intentionally.
+# The authoritative threshold CSV and integrated per-k CSVs are the primary
+# research outputs of this paper and must be versioned.
+
+# Smoke test outputs: written to default/ by run_smoke_test.bat.
+# These are validation artifacts only and must NOT be committed.
+outputs/threshold_search/default/
+outputs/threshold_search/smoke_test/
+outputs/logs/default/
