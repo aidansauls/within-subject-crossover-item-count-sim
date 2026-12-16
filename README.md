@@ -1,258 +1,89 @@
-# within-subject-crossover-item-count-sim
+# Item-count and two-occasion sample-size simulation
 
-Monte Carlo simulation study of item-count effects on sample size requirements
-in within-subject crossover educational research.
+Research software by Aidan Sauls for studying the trade-off between assessment item count and participant sample size in paired two-occasion research.
 
-This repository contains the complete, reproducible simulation pipeline for an
-item-count study of balanced 2×2 within-subject crossover designs. The study
-evaluates how the number of items on each test form — ranging from 5 to 50
-items — changes the minimum sample size required to satisfy common planning
-criteria for statistical power and estimation precision.
+**Current numerical backend: C++17 with an R/Rcpp interface (crossoverAccel 0.3.2).**
 
----
+The compiled backend generates clean binary 2PL scores and computes specialized complete-pair regression/REML estimates. The R layer handles public inputs, rank-dependent Student-t inference and result formatting. The historical R adaptive sample-size workflow is preserved separately in Git history and remains available at its original paths.
 
-## What this repository contains
+## Choose one implementation
 
-- **Full simulation pipeline** (`src/pipeline/run_threshold_search.R`) for
-  computing minimum sample sizes across 10 item-count levels (k = 5 to 50,
-  in steps of 5) and 20 planning criteria.
-- **Authoritative threshold results** — 200 (k, criterion) pairs committed
-  directly to
-  `outputs/threshold_search/paper_main/final_thresholds_authoritative.csv`.
-- **All manuscript figures and tables**, regenerable from the committed
-  threshold data in under one minute.
-- **YAML configuration files** (`config/`) and a **shared R module library** to
-  support full independent reproduction.
+| Implementation | Use it for |
+| --- | --- |
+| [Current C++17/R backend (0.3.2)](accelerated_backend/) | New complete-pair score simulations and estimation under the four supported designs. Recommended for new estimator use. |
+| [Historical R-only workflow (April 2026)](docs/LEGACY_R_RELEASE.md) | Exact reproduction of the original crossover study and its released figures and thresholds. |
 
----
+Download or clone this repository once. For only the modern estimator, install the package from `accelerated_backend/`; the historical pipeline is not a dependency. For only the original workflow, use the [frozen legacy source archive](https://github.com/aidansauls/within-subject-crossover-item-count-sim/archive/f705f0d494f261273a8267b7a76cbdc0d59083ae.zip).
 
-## What this repository does NOT contain
+## Supported designs
 
-- **Failure-mode analyses.** A planned follow-up paper will examine
-  how violations of clean-condition assumptions (attrition, carryover,
-  noncompliance, ceiling/floor effects, and others) affect the thresholds
-  derived here. Those scripts and outputs are maintained separately.
+| Profile | Occasion design | Item forms | Model | Estimand |
+| --- | --- | --- | --- | --- |
+| A | Counterbalanced treatment order | Counterbalanced alternate forms | `score ~ treatment + period + form + (1 \| id)` | treatment |
+| B | Counterbalanced treatment order | Same form | `score ~ treatment + period + (1 \| id)` | treatment |
+| C | Fixed pre/post | Counterbalanced alternate forms | `score ~ post + form + (1 \| id)` | post |
+| D | Fixed pre/post | Same form | `score ~ post + (1 \| id)` | post |
 
-- **Manuscript drafts.** This is a reproducibility and code release, not a
-  manuscript bundle. The manuscript is maintained separately and is not
-  required to verify or rerun the released results.
+The backend requires complete participant pairs, identifiable designs and appropriate numeric coding. Its clean simulation assumes unidimensional 2PL binary responses with no nuisance loadings. C/D estimate change, not a separately identified causal treatment effect. Missing data, additional occasions, arbitrary random effects, carryover, and general mixed-model specifications are outside this implementation.
 
----
+## Install the C++ backend
 
-## Study focus
+Requirements: R, Rcpp, and a working C++17 R package compiler (Rtools on Windows). The reported validation used Windows R 4.5.2 and GCC 14.3.0. Other platforms have not been independently checked for this release.
 
-The study asks a single practical question: **How does the number of items per
-test form affect the sample size a researcher needs for a within-subject
-crossover study?**
-
-- **Design:** Balanced 2×2 within-subject crossover. Each participant completes
-  two test forms (treatment and control) in counterbalanced order across two
-  periods.
-- **Item counts evaluated:** k = 5, 10, 15, 20, 25, 30, 35, 40, 45, 50.
-- **Treatment effect:** τ = 0.30, fixed (moderate effect size on the IRT logit
-  scale).
-- **Item response model:** Two-parameter logistic (2PL) IRT, with item
-  parameters sampled from realistic educational test distributions.
-- **Analysis model:** Mixed-effects model with a random participant intercept
-  for the within-subject comparison.
-- **Planning criteria:** 20 criteria spanning four metric families — statistical
-  power and ±30 %, ±20 %, ±10 % estimation precision — each evaluated at five
-  replication-probability targets (50 %, 80 %, 95 %, 99 %, 100 %).
-
----
-
-## Design summary
-
-```
-                Period 1          Period 2
-Sequence AB:    Form A (Trt)      Form B (Ctl)
-Sequence BA:    Form B (Ctl)      Form A (Trt)
-```
-
-Participants are randomly assigned to a sequence arm. The treatment effect is
-estimated as the within-subject contrast, controlling for period and sequence.
-
----
-
-## Main authoritative output
-
-The single canonical result file is:
-
-```
-outputs/threshold_search/paper_main/final_thresholds_authoritative.csv
-```
-
-This file contains **200 rows** (10 k-values × 20 criteria). Each row records
-the minimum sample size at which a given planning criterion is first met and
-then confirmed as stable. All manuscript figures and tables are derived from
-this file alone.
-
-Key columns:
-
-| Column | Description |
-|---|---|
-| `k` | Items per form |
-| `criterion` | Planning criterion (e.g., `pow_95`, `p30_80`) |
-| `first_n` | Smallest n at which the criterion is met |
-| `stab_n` | Smallest n at which the criterion is stably confirmed |
-| `stability_label` | Stability classification (e.g., `confirmed`, `boundary`) |
-| `stage` | Pipeline stage that produced this row |
-
----
-
-## Repository structure
-
-```
-within-subject-crossover-item-count-sim/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── setup.bat                 # Check R install and packages
-├── smoke_test.bat            # Fast end-to-end validation (~2-5 min)
-├── run_paper_outputs.bat     # Regenerate figures/tables from committed data (~1 min)
-├── run_full_search.bat       # Full pipeline from scratch (~20-40 h)
-├── make_user_config.bat      # Create a custom config from the template
-│
-├── config/              # YAML pipeline configuration files
-│   ├── paper_main.yml          # Canonical config (k=5-50, full iter budgets)
-│   ├── smoke_test.yml          # Fast validation config (k=10, reduced budgets)
-│   ├── templates/
-│   │   └── user_config_template.yml  # Starting point for custom runs
-│   └── README.md               # Documents all config settings
-│
-├── src/
-│   ├── core/            # R modules sourced by pipeline (not run directly)
-│   │   ├── threshold_search_engine.R
-│   │   ├── item_generation_2pl.R
-│   │   ├── paired_coupled_allocation.R
-│   │   ├── pipeline_logger.R
-│   │   └── crossover_data_generation.R
-│   ├── pipeline/        # Main pipeline entry points (run via bat launchers)
-│   │   ├── run_threshold_search.R            # Step 1: adaptive Monte Carlo search
-│   │   ├── build_authoritative_thresholds.R  # Step 2: assemble 200-row result
-│   │   └── make_item_count_outputs.R         # Step 3: figures and tables
-│   ├── reporting/       # Reporting helpers (called by make_item_count_outputs.R)
-│   │   └── make_item_count_table_images.R
-│   └── utils/           # Shared utilities
-│       └── load_config.R   # YAML config loader
-│
-├── examples/            # Runnable examples
-│   └── run_smoke_test.R
-│
-├── outputs/
-│   ├── threshold_search/paper_main/
-│   │   ├── final_thresholds_authoritative.csv  # ← PRIMARY RESULT (200 rows)
-│   │   └── integrated/                         # Per-k grids (k5–k50)
-│   └── item_count_paper/
-│       ├── figures/main/        # Released figures (PNG)
-│       ├── figures/supplement/  # Released supplement figure (PNG)
-│       ├── tables/main/         # Released tables (CSV)
-│       └── tables/supplement/   # Released supplement tables (CSV)
-│
-├── docs/                # Methods overview, quickstart, reproducibility guide
-└── future_work/         # Notes on planned follow-up research
-```
-
-See [docs/OUTPUT_MAP.md](docs/OUTPUT_MAP.md) for a complete file-by-file
-listing of every committed output.
-
----
-
-## Getting started
-
-See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a step-by-step guide.
-See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) for the full guide.
-
-**Step 0 — Check environment (once):**
-
-```bat
-setup.bat
-```
-
-**Step 1 — Smoke test: fast end-to-end validation (~2–5 min):**
-
-```bat
-smoke_test.bat
-```
-
-**Step 2 — Regenerate figures and tables from committed data (< 1 min):**
-
-```bat
-run_paper_outputs.bat
-```
-
-Or directly:
+From an R session with the repository root as its working directory:
 
 ```r
-# From the repository root:
-Rscript src/pipeline/make_item_count_outputs.R
+# Use an isolated library so historical 0.3.1 installations are not replaced.
+lib <- file.path(path.expand("~"), "R", "crossoverAccel-0.3.2")
+dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+install.packages("Rcpp", repos = "https://cloud.r-project.org", lib = lib)
+.libPaths(c(lib, .libPaths()))
+install.packages("accelerated_backend", repos = NULL, type = "source", lib = lib)
+library(crossoverAccel, lib.loc = lib)
+stopifnot(as.character(packageVersion("crossoverAccel", lib.loc = lib)) == "0.3.2")
+cpp_backend_capabilities()
 ```
 
-This reads `outputs/threshold_search/paper_main/final_thresholds_authoritative.csv`
-and writes all manuscript figures and tables to `outputs/item_count_paper/` by default.
-
-To write to a different parent folder, set `OUTPUT_PARENT` before running:
-
-```bat
-SET OUTPUT_PARENT=my_custom_run
-run_paper_outputs.bat
-```
-
-Outputs will go to `outputs/my_custom_run/figures/`, `outputs/my_custom_run/tables/`, etc.
-The default (`item_count_paper`) is used when `OUTPUT_PARENT` is not set.
-
-**Full path — re-run the simulation from scratch (~20–40 hours):**
-
-```bat
-run_full_search.bat
-```
-
-Or directly:
-
-```bash
-# Linux / macOS:
-THRESHOLD_RUN_MODE=paper_main Rscript src/pipeline/run_threshold_search.R
-Rscript src/pipeline/build_authoritative_thresholds.R
-Rscript src/pipeline/make_item_count_outputs.R
-```
+Example: simulate one clean Profile A dataset and return an estimator result. This is an illustrative API call, not an adaptive sample-size search.
 
 ```r
-# Windows (set environment variable inside R session):
-Sys.setenv(THRESHOLD_RUN_MODE = "paper_main")
-source("src/pipeline/run_threshold_search.R")
+RNGkind("L'Ecuyer-CMRG", "Inversion", "Rejection")
+set.seed(15122026)
+bank_a <- data.frame(discrimination = rlnorm(10, .25, .30),
+                     difficulty = rnorm(10))
+bank_b <- data.frame(discrimination = rlnorm(10, .25, .30),
+                     difficulty = rnorm(10))
+# 40 participants, ten in each of four treatment/form sequences
+fit <- simulate_clean_two_period_cpp(
+    allocation = rep(1:4, each = 10),
+    items_form_a = bank_a, items_form_b = bank_b,
+    treatment_effect = .20
+)
+fit[c("estimate", "se", "inference_df", "ci_lower", "ci_upper",
+      "point_usable", "inference_usable")]
 ```
 
-For required R packages, run `setup.bat` or see
-`docs/REPRODUCIBILITY.md`.
+Use `estimate_two_period_cpp()` and `simulate_clean_two_period_cpp()` for A; use `estimate_two_occasion_profile_cpp()` and `simulate_clean_two_occasion_profile_cpp()` for B–D. See `help("crossoverAccel", package = "crossoverAccel")` or the [package documentation](accelerated_backend/man/crossoverAccel.Rd).
 
----
+## Validation and interpretation
 
-## Current release status
+Version 0.3.2 retains the stable 0.3.1 C++ numerical kernels and corrects the public inferential layer: Student-t intervals and tests with within-person residual degrees of freedom, rather than normal critical values. Point estimation and valid inference are distinct. Invalid inferential decisions are NA; all-generated decision indicators count them as nonsuccess.
 
-The threshold simulation results are final (April 2026). This repository
-contains everything needed to verify, rerun, and extend the released results.
-The manuscript is maintained separately and is not part of this
-reproducibility release.
+The compiled backend passed a separate Windows build and 144 paired fused/direct fixture comparisons (288 estimator calls). See [validation evidence and limits](docs/CPP_BACKEND_VALIDATION.md).
 
----
+The rank-specific t reference is an empirically calibrated approximation for the supported clean data-generating process, not an exact universal test. Sample-size planning results are conditional on design, banks, effect sizes and Monte Carlo uncertainty; they are not guarantees of an exact minimum participant count.
 
-## Future work
+**Compatibility:** the standalone package is not a drop-in replacement for the historical checkpointed adaptive runner. Do not resume a historical 0.3.1 SEARCH or FINAL run with 0.3.2. The full corrected adaptive launcher and expanded paper's reproducibility deposit are not included in this estimator release. Existing committed threshold data are historical R-study outputs, not corrected four-profile results.
 
-A planned follow-up will examine how violations of clean-condition assumptions
-affect the thresholds derived here.
+## Repository paths
 
-See [future_work/README_future_work.md](future_work/README_future_work.md) for
-more detail.
+- [`accelerated_backend/src/`](accelerated_backend/src/) — C++17 numerical code and R native registration.
+- [`accelerated_backend/R/`](accelerated_backend/R/) — R interface and corrected inference.
+- [`validation/crossoverAccel-0.3.2/`](validation/crossoverAccel-0.3.2/) — synthetic fixture tests and results.
+- [Legacy R release](docs/LEGACY_R_RELEASE.md) — preserved adaptive workflow, configurations, outputs and historical reproduction instructions.
 
----
+## Citation and license
 
-## Citation
+If using the software, cite the applicable accompanying research manuscript when available and identify the software revision and version. The original study and newer four-profile research are distinct.
 
-If you use this simulation pipeline or its outputs, please cite the
-accompanying manuscript. Citation details will be added here on publication.
-
----
-
-## License
-
-[MIT License](LICENSE)
+[MIT License](LICENSE).

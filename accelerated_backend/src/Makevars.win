@@ -1,0 +1,2 @@
+CXX_STD = CXX17
+# Keep R's portable Windows optimization defaults (-O2, no fast-math/native).

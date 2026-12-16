@@ -1,0 +1,20 @@
+Package: crossoverAccel
+Type: Package
+Title: Experimental Compiled Backend for Two-Period Crossover Simulations
+Version: 0.3.2
+Authors@R: person("Aidan", "Sauls", role = c("aut", "cre"),
+                  email = "aidansauls@outlook.com")
+Description: Internal compiled backend for the four registered complete-pair
+    two-occasion models, including exact-RNG clean DGP sufficient-statistic
+    paths. Profile A retains its validated scientific model and RNG contract;
+    Profiles B-D use a separate profile-aware kernel. Version 0.3.1 uses stable
+    centered moments for between-person and observed-effect variance
+    accumulation. This package is experimental acceleration infrastructure and
+    is not a general mixed-model replacement. Version 0.3.2 adds calibrated
+    within-subject Student-t inference to public estimator results without
+    changing the compiled 0.3.1 numerical kernels.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: Rcpp
+LinkingTo: Rcpp
+SystemRequirements: C++17
