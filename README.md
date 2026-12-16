@@ -82,6 +82,11 @@ The rank-specific t reference is an empirically calibrated approximation for the
 - [`validation/crossoverAccel-0.3.2/`](validation/crossoverAccel-0.3.2/) — synthetic fixture tests and results.
 - [Legacy R release](docs/LEGACY_R_RELEASE.md) — preserved adaptive workflow, configurations, outputs and historical reproduction instructions.
 
+
+## Four-profile research reproducibility
+
+The [four-profile study reproduction workflow](research/four-profile-study/) contains the count-to-table analysis, scientific figure generation, run logs, SHA-256 verification and compact-evidence retention documentation. The standalone C++ estimator release remains separate. The revised research-results deposit will be linked when publicly released.
+
 ## Citation and license
 
 If using the software, cite the applicable accompanying research manuscript when available and identify the software revision and version. The original study and newer four-profile research are distinct.
