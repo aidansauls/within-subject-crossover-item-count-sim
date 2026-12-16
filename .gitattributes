@@ -1,0 +1,2 @@
+# First-party compiled numerical implementation. Explicitly identify the actual C++ source.
+accelerated_backend/src/*.cpp linguist-language=C++ linguist-detectable=true -linguist-vendored -linguist-generated -linguist-documentation
